@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How Vishal Habib runs an agentic fix factory: agents find, reproduce and patch real bugs in open-source repos, a human approves every PR. 140 merged PRs across 126 repos.">
+<meta property="og:title" content="How I Run an Agentic Fix Factory">
+<meta property="og:description" content="Agents do the work; a human approves everything that leaves the machine. 140 merged PRs across 126 outside repos.">
+<title>How I Run an Agentic Fix Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F3F5F8;--surface:#FFFFFF;--ink:#17202C;--muted:#5B6676;--line:#D5DBE4;--accent:#2C57E0;--accent-soft:rgba(44,87,224,.09);--good:#1F8A4C;--good-soft:rgba(31,138,76,.10);--tint:#E8ECF2;--edge:#9AA4B2;
+--f-display:"Instrument Sans","Segoe UI",system-ui,sans-serif;--f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1217;--surface:#151A21;--ink:#E5E9EF;--muted:#98A2B1;--line:#2A323D;--accent:#7E9BFF;--accent-soft:rgba(126,155,255,.13);--good:#4CC17F;--good-soft:rgba(76,193,127,.13);--tint:#1C222B;--edge:#5F6B7A;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+main{max-width:760px;margin:0 auto;padding:40px 20px 64px}
+h1{font-family:var(--f-display);font-size:34px;line-height:1.2;margin:0 0 6px}
+h2{font-family:var(--f-display);font-size:22px;margin:40px 0 10px}
+.by{color:var(--muted);font-size:14px;margin-bottom:28px}
+a{color:var(--accent)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:14.5px;margin:12px 0}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--tint)}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+code{font-size:.92em;background:var(--tint);padding:1px 5px;border-radius:4px}
+figure{margin:16px 0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px}
+figcaption{color:var(--muted);font-size:13px;margin-top:6px}
+svg.dia{width:100%;height:auto;display:block;font-family:var(--f-body)}
+.dia .ink{fill:var(--ink)}.dia .q{fill:var(--muted)}.dia .ah{fill:var(--edge)}
+.dia .ln{fill:none;stroke:var(--edge);stroke-width:1.25}
+.dia .ba{fill:none;stroke:var(--edge);stroke-width:1.25}
+.dia .bh{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.dia .bg{fill:var(--good-soft);stroke:var(--good);stroke-width:2}
+.dia .bd{fill:var(--tint);stroke:var(--edge);stroke-width:1}
+footer{margin-top:48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>How I Run an Agentic Fix Factory</h1>
+<div class="by">Vishal Habib · as of December 6, 2026 · <a href="https://github.com/vishalhabib99">GitHub</a></div>
+
+<h2>Summary</h2>
+<p>I run a narrow software factory: agents find real bugs in open-source repos, reproduce them, fix them and draft the pull request, and I approve every step that leaves my machine. Since September 2026 it has landed 140 merged pull requests across 126 repos, at companies including Mozilla, Oracle, Docker, Workday, GoDaddy, eBay, IBM and Meta.</p>
+<p>It is not a general idea-to-product factory. It does one job end to end, with gates that kill a run before it wastes a maintainer's time. It runs on a Claude subscription with no per-call API spend.</p>
+
+<h2>Results</h2>
+<p>Counts are merged pull requests by outside maintainers, as of December 3, 2026. My own repos aren't counted. <a href="https://github.com/search?q=author%3Avishalhabib99+is%3Apr+is%3Amerged+-user%3Avishalhabib99&amp;type=pullrequests">See all of them on GitHub</a>.</p>
+<div class="scroll"><table>
+<tr><th>Measure</th><th>Value</th></tr>
+<tr><td>Merged pull requests</td><td>140</td></tr>
+<tr><td>Distinct bug fixes</td><td>139</td></tr>
+<tr><td>Distinct repos</td><td>126</td></tr>
+<tr><td>First merge from the fix-upstream skill (<a href="https://github.com/AMDResearch/intellikit/pull/202">intellikit #202</a>), time to merge</td><td>41 minutes</td></tr>
+<tr><td>Per-call API spend</td><td>$0 (runs on a Claude subscription)</td></tr>
+</table></div>
+<p>Named companies with merged fixes include Mozilla (Rhino), Oracle, Docker, Workday, GoDaddy, eBay, IBM, Meta, OpenAI, Microsoft, AWS, NVIDIA, Intel, Cisco, Vercel, Temporal and Alibaba Cloud.</p>
+
+<h2>The pipeline</h2>
+<p>A run moves through eight stages, and most runs stop before a PR exists. Three checks end a run early, and maintainer review loops back to the patch step.</p>
+<figure>
+<svg viewBox="0 0 760 790" role="img" aria-label="Agents do the work; a human approves everything that leaves the machine" font-size="13" class="dia">
+<defs><marker id="fac-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+<text x="24" y="30" font-size="15" font-weight="600" class="ink">Agents do the work; a human approves everything that leaves the machine</text>
+<rect x="24" y="46" width="14" height="14" rx="3" class="bh"/><text x="46" y="57" font-size="11.5" class="q">Human decides</text>
+<rect x="160" y="46" width="14" height="14" rx="3" class="ba"/><text x="182" y="57" font-size="11.5" class="q">Agent does the work</text>
+<rect x="326" y="46" width="14" height="14" rx="3" class="bd"/><text x="348" y="57" font-size="11.5" class="q">Run stops, no PR</text>
+<g class="ln">
+<path d="M280 126V154" marker-end="url(#fac-arrow)"/>
+<path d="M280 206V234" marker-end="url(#fac-arrow)"/>
+<path d="M280 286V314" marker-end="url(#fac-arrow)"/>
+<path d="M280 366V394" marker-end="url(#fac-arrow)"/>
+<path d="M280 446V474" marker-end="url(#fac-arrow)"/>
+<path d="M280 526V554" marker-end="url(#fac-arrow)"/>
+<path d="M280 606V634" marker-end="url(#fac-arrow)"/>
+<path d="M280 686V714" marker-end="url(#fac-arrow)"/>
+<path d="M440 180H520" marker-end="url(#fac-arrow)"/>
+<path d="M440 340H520" marker-end="url(#fac-arrow)"/>
+<path d="M440 420H520" marker-end="url(#fac-arrow)"/>
+<path d="M120 660H96V500H120" marker-end="url(#fac-arrow)"/></g>
+<text x="480" y="172" text-anchor="middle" font-size="11.5" class="q">closed</text>
+<text x="480" y="332" text-anchor="middle" font-size="11.5" class="q">duplicate</text>
+<text x="480" y="412" text-anchor="middle" font-size="11.5" class="q">no repro</text>
+<text x="88" y="576" text-anchor="end" font-size="11.5" class="q"><tspan x="88">changes</tspan><tspan x="88" dy="15">requested</tspan></text>
+<rect x="120" y="74" width="320" height="52" rx="8" class="bh"/>
+<text x="280" y="96" text-anchor="middle" font-weight="600" class="ink">1. Pick a company and repo</text>
+<text x="280" y="114" text-anchor="middle" font-size="11.5" class="q">Human · top US tech, no merged fix yet</text>
+<rect x="120" y="154" width="320" height="52" rx="8" class="ba"/>
+<text x="280" y="176" text-anchor="middle" font-weight="600" class="ink">2. Check the repo is open</text>
+<text x="280" y="194" text-anchor="middle" font-size="11.5" class="q">Agent · outside merges, open PRs, no ban</text>
+<rect x="120" y="234" width="320" height="52" rx="8" class="ba"/>
+<text x="280" y="256" text-anchor="middle" font-weight="600" class="ink">3. Find a bug</text>
+<text x="280" y="274" text-anchor="middle" font-size="11.5" class="q">Agent · mcp-doctor scan or reading the code</text>
+<rect x="120" y="314" width="320" height="52" rx="8" class="ba"/>
+<text x="280" y="336" text-anchor="middle" font-weight="600" class="ink">4. Check it isn’t already fixed</text>
+<text x="280" y="354" text-anchor="middle" font-size="11.5" class="q">Agent · duplicates and open PRs</text>
+<rect x="120" y="394" width="320" height="52" rx="8" class="ba"/>
+<text x="280" y="416" text-anchor="middle" font-weight="600" class="ink">5. Reproduce with a failing test</text>
+<text x="280" y="434" text-anchor="middle" font-size="11.5" class="q">Agent · the test fails before the fix</text>
+<rect x="120" y="474" width="320" height="52" rx="8" class="ba"/>
+<text x="280" y="496" text-anchor="middle" font-weight="600" class="ink">6. Patch one fix class</text>
+<text x="280" y="514" text-anchor="middle" font-size="11.5" class="q">Agent · test passes, full suite stays green</text>
+<rect x="120" y="554" width="320" height="52" rx="8" class="bh"/>
+<text x="280" y="576" text-anchor="middle" font-weight="600" class="ink">7. Approve the PR draft</text>
+<text x="280" y="594" text-anchor="middle" font-size="11.5" class="q">Human · signs any CLA, then posts the PR</text>
+<rect x="120" y="634" width="320" height="52" rx="8" class="bh"/>
+<text x="280" y="656" text-anchor="middle" font-weight="600" class="ink">8. Answer maintainer review</text>
+<text x="280" y="674" text-anchor="middle" font-size="11.5" class="q">Agent drafts each reply, human approves</text>
+<rect x="120" y="714" width="320" height="52" rx="8" class="bg"/>
+<text x="280" y="736" text-anchor="middle" font-weight="600" class="ink">Merged upstream</text>
+<text x="280" y="754" text-anchor="middle" font-size="11.5" class="q">140 PRs across 126 repos</text>
+<rect x="520" y="160" width="200" height="40" rx="8" class="bd"/>
+<text x="620" y="184" text-anchor="middle" class="ink">Skip the repo</text>
+<rect x="520" y="320" width="200" height="40" rx="8" class="bd"/>
+<text x="620" y="344" text-anchor="middle" class="ink">Stop, already fixed</text>
+<rect x="520" y="400" width="200" height="40" rx="8" class="bd"/>
+<text x="620" y="424" text-anchor="middle" class="ink">Drop the finding</text>
+</svg>
+<figcaption>Fix pipeline · 8 stages, 3 drop-outs, 1 review loop</figcaption>
+</figure>
+<p>Human decisions sit at the start and at every step where something leaves my machine. Everything in between is agent work that a failing check can stop.</p>
+
+<h2>Human checkpoints</h2>
+<p>Agents do the reading, reproducing, patching and testing. I make the decisions that carry reputation or legal weight.</p>
+<div class="scroll"><table>
+<tr><th>Checkpoint</th><th>Who decides</th><th>Why</th></tr>
+<tr><td>Which companies and repos to target</td><td>Me</td><td>Sets the strategy (top US tech companies first)</td></tr>
+<tr><td>Whether a repo is open to outside PRs</td><td>Agent checks, I confirm borderline cases</td><td>Work on a closed repo earns nothing</td></tr>
+<tr><td>Contributor license agreements</td><td>Me, always</td><td>A legal commitment; the agent never signs</td></tr>
+<tr><td>Every PR, issue and reply before it posts</td><td>Me</td><td>The agent drafts; it never posts on its own</td></tr>
+<tr><td>A second PR to the same maintainer</td><td>Waits for their reply to the first</td><td>Respect for maintainer time</td></tr>
+<tr><td>How to answer maintainer review</td><td>Me, from the agent's draft</td><td>Reviews often change scope</td></tr>
+</table></div>
+
+<h2>How the agent earned trust</h2>
+<p>The automated <a href="https://github.com/vishalhabib99/mcp-doctor/blob/main/plugin/skills/fix-upstream/SKILL.md">fix-upstream skill</a> shipped only after it passed a gate with a kill rule I set beforehand. It had to match at least ~60% of fixes that maintainers had already merged, and produce zero false PRs. Otherwise I would publish an eval write-up instead of a product.</p>
+<ol>
+<li><strong>Replay on merged fixes (October 14, 2026).</strong> I ran the agent on the code as it was before 15 merged null-default fixes. It edited the same parameters as the maintainers in all 15, with 14 identical parameter sets and 0 wrong edits.</li>
+<li><strong>An honest caveat.</strong> My own tool had originally found those 15 bugs, so the replay proved the patches were right. It did not prove the agent could find new bugs.</li>
+<li><strong>Forward test on unseen repos.</strong> Run raw on 19 unseen repos, the agent produced 1 false PR (benchmark fixture servers, not real code) and 1 PR that would have broken CI (a stale snapshot file). That failed the kill rule.</li>
+<li><strong>Three rules, then a rerun.</strong> After adding rules to skip fixtures, regenerate snapshots and route oversized fixes to issues, the agent went 19 for 19.</li>
+<li><strong>Release.</strong> The skill shipped in mcp-doctor v1.19.0. Its first real PRs went out on October 14, and intellikit #202 merged 41 minutes after it was opened (<a href="https://dev.to/vishalhabib99/before-i-let-an-agent-open-prs-on-strangers-repos-i-made-it-earn-it-27od">write-up</a>).</li>
+</ol>
+
+<h2>Failure modes and the rules they produced</h2>
+<p>Each rule below came from a run that failed without it.</p>
+<div class="scroll"><table>
+<tr><th>What went wrong</th><th>Example</th><th>Rule it produced</th></tr>
+<tr><td>Repo was closed to outsiders</td><td>On November 23, 3 of 7 picks died on access: stripe-cli was collaborator-only, airbyte-platform banned community PRs</td><td>3-part openness check before any work: ≥3 distinct outside merges in 60 days, open outside PRs now, no ban</td></tr>
+<tr><td>Staff looked like outsiders</td><td>stripe-cli's 67 "outside" merges were mostly employee logins</td><td>Drop company-named logins; count merged PRs from forks</td></tr>
+<tr><td>Ban hidden outside CONTRIBUTING</td><td>snyk/cli README: "closed to contributions"; an Apache repo's AGENTS.md bans agent PRs</td><td>Also read README and AGENTS.md</td></tr>
+<tr><td>Agent fixed test fixtures</td><td>61 of 64 files in one repo were benchmark fixture servers</td><td>Skip fixture, benchmark and sample code</td></tr>
+<tr><td>PR bundled unrelated changes</td><td>jadx replay added 57 TODO doc stubs the maintainers never wrote</td><td>One fix class per PR (<code>--fix-only</code>)</td></tr>
+<tr><td>Fix caused a regression</td><td>Rhino #2607: maintainer review found typed-array enumeration broke</td><td>Fix with regression tests that fail first, then pass; rerun the full suite</td></tr>
+<tr><td>Someone else fixed it first</td><td>workerd #8459 duplicated a fix merged upstream</td><td>Check for duplicates and open PRs before starting</td></tr>
+<tr><td>Bug was behavioral, not static</td><td>dbhub batch-order bug was invisible to static checks</td><td>Name it out of scope; the static agent never guesses</td></tr>
+</table></div>
+
+<h2>Lessons for AI PMs building software factories</h2>
+<ul>
+<li><strong>Pick one job and finish it end to end.</strong> A narrow factory that merges code beats a broad one that drafts it. The real measure here is merged by a stranger, not generated.</li>
+<li><strong>Most of the effort goes into filtering, not generating.</strong> Picking the repo, proving the bug and checking for duplicates decide success more than the patch does.</li>
+<li><strong>Set the kill rule before the eval.</strong> Writing the 60% and zero-false-PR bar in advance kept me from talking myself into a pass.</li>
+<li><strong>Admit when an eval is circular.</strong> The replay looked perfect because my tool had found those bugs. Only the forward test on unseen repos counted.</li>
+<li><strong>Keep a human on anything that leaves the building.</strong> Posting, signing and replying stay with a person. The agent's speed comes from everything before that.</li>
+<li><strong>Turn every failure into a written rule.</strong> The table above is the factory's real moat: the agent gets better because its rules do.</li>
+</ul>
+
+<footer>Part of the <a href="https://github.com/vishalhabib99/agentic-product-playbook">agentic product playbook</a> · <a href="https://github.com/vishalhabib99">Vishal Habib on GitHub</a> · <a href="https://github.com/vishalhabib99/mcp-doctor">mcp-doctor</a></footer>
+</main>
+</body>
+</html>

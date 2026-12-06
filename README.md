@@ -52,6 +52,12 @@ The full product development lifecycle for any AI product, as one sequence diagr
 
 Nine production patterns as clickable sequence diagrams, from user input to output: assistant → RAG → tool agent, multi-agent team, coding agent, computer-use agent, deep research, real-time voice, image generation, background agent, and document AI. Every step shows what it does, what it protects against, and what happens when it fails. Includes a RAG explorer (vector, hybrid + rerank, GraphRAG, agentic, SQL) and a pattern map. Reviewed regularly as the field moves; see "What changed" at the bottom of the page.
 
+## See it: an agentic fix factory in production
+
+### [→ Read the case study](https://vishalhabib99.github.io/agentic-product-playbook/fix-factory/)
+
+How agents find, reproduce and patch real bugs in open-source repos while a human approves everything that leaves the machine: 140 merged PRs across 126 outside repos. Covers the 8-stage pipeline, the human checkpoints, the kill rule the agent had to pass before it shipped, and the failure modes that became rules.
+
 ## Go further
 
 - **Run these as Claude Code skills:** [`ai-pm-skills`](https://github.com/vishalhabib99/ai-pm-skills) turns the thinking behind `/build-or-not`, `/eval-plan`, and `/agent-trust-review` into commands you can run on a real PRD or repo.
