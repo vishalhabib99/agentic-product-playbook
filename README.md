@@ -52,7 +52,7 @@ The full product development lifecycle for any AI product, as one sequence diagr
 
 Nine production patterns as clickable sequence diagrams, from user input to output: assistant → RAG → tool agent, multi-agent team, coding agent, computer-use agent, deep research, real-time voice, image generation, background agent, and document AI. Every step shows what it does, what it protects against, and what happens when it fails. Includes a RAG explorer (vector, hybrid + rerank, GraphRAG, agentic, SQL) and a pattern map. Reviewed regularly as the field moves; see "What changed" at the bottom of the page.
 
-## See it: an agentic AI fix factory in production
+## See it: Agentic AI – AI Agents Fix Factory, in production
 
 ### [→ Read the case study](https://vishalhabib99.github.io/agentic-product-playbook/fix-factory/)
 
